@@ -76,7 +76,7 @@ function openTool(t){const d=$('#dlg');let files=[],urls=[];d.setAttribute('aria
  const opts=(t.opts||[]).map(o=>o.t==='select'?`<label class="o">${o.l}<select data-k="${o.k}">${o.v.map((v,i)=>`<option value="${v}">${(o.lb||o.v.map(x=>x+(o.k==='angle'?'\u00b0':'')))[i]}</option>`).join('')}</select></label>`:`<label class="o">${o.l}<input data-k="${o.k}" type="${o.t}" value="${o.df??''}">${o.h?`<small>${o.h}</small>`:''}</label>`).join('');
  d.innerHTML=head+`<div class="db"><label class="drop" id="dz" tabindex="0" role="button"${t.nofile?' style="display:none"':''}><i class="ph ph-upload-simple"></i><b>${t.multi?'Drop '+(t.acc===PDF?'PDFs':t.acc===IMG?'images':'files')+' here':'Drop a '+(t.acc===PDF?'PDF':t.acc===IMG?'image':'file')+' here'}</b><small>or click, or press Enter, to choose</small><input id="fi" type="file" hidden accept="${t.acc}" ${t.multi?'multiple':''}></label><ul class="fl" id="fl"></ul>${opts}${t.srv&&!window.KILN_API?'<div class="srvbox"><b>The Python engine is not connected yet.</b><p class="msg">This tool needs it. Start it with backend/run-local.bat (Windows) or run-local.sh, then set KILN_API in config.js. The README has the steps.</p></div>':''}${t.note?`<p class="msg">${t.note}</p>`:''}${t.srv?`<p class="msg">${t.nofile?'This tool sends the address to the Kiln server, which loads the page for you.':'This tool uploads your file to the Kiln server. It is deleted right after conversion.'}</p>`:''}<button class="btn" id="go" ${t.nofile?'':'disabled'}>${t.nofile?t.n:t.multi?'Add files to start':'Add a file to start'}</button><div id="out" aria-live="polite"></div></div>`;
  const fl=$('#fl'),go=$('#go'),out=$('#out'),dz=$('#dz');
- const draw=()=>{fl.innerHTML=files.map((f,i)=>`<li><span>${esc(f.name)}</span><button data-i="${i}" aria-label="Remove ${esc(f.name)}"><i class="ph ph-x"></i></button></li>`).join('');go.disabled=!files.length&&!t.nofile;go.textContent=files.length||t.nofile?t.n:(t.multi?'Add files to start':'Add a file to start');out.innerHTML=''};
+ const draw=()=>{fl.innerHTML=files.map((f,i)=>`<li><span>${esc(f.name)}</span><button data-i="${i}" aria-label="Remove ${esc(f.name)}"><i class="ph ph-x"></i></button></li>`).join('');go.disabled=!files.length&&!t.nofile;go.textContent=files.length||t.nofile?t.n:(t.multi?'Add files to start':'Add a file to start');out.innerHTML='';thumbs(t,files[0],d)};
  const add=l=>{files=t.multi?files.concat([...l]):[...l].slice(0,1);draw()};
  $('#fi').onchange=e=>add(e.target.files);
  fl.onclick=e=>{const b=e.target.closest('button');if(b){files.splice(+b.dataset.i,1);draw()}};
@@ -88,7 +88,7 @@ function openTool(t){const d=$('#dlg');let files=[],urls=[];d.setAttribute('aria
   out.innerHTML='<div class="proc"><div class="sheets"><s></s><s></s><s></s></div><div style="flex:1"><b>Working on your file</b><div class="ind"><i></i></div></div></div>';
   try{const[r]=await Promise.all([t.run(files,o),new Promise(z=>setTimeout(z,800))]);
    const kb=n=>n>1048576?(n/1048576).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB',a=files.reduce((m,f)=>m+f.size,0),b=r.reduce((m,x)=>m+x.blob.size,0);
-   out.innerHTML=`<div class="done"><svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><div><b>${r.length>1?'Your files are ready':'Your file is ready'}</b><span>${kb(a)} to ${kb(b)}</span></div></div>`+(t.id.startsWith('compress')?`<div class="meter"><i style="--w:${Math.min(100,b/a*100)}%"></i></div><p class="msg">${Math.max(0,Math.round((1-b/a)*100))}% smaller</p>`:'')+r.map(x=>{const u=URL.createObjectURL(x.blob);urls.push(u);return`<a class="btn alt" style="display:block;margin-top:8px" download="${esc(x.name)}" href="${u}">Download ${esc(x.name)}</a>`}).join('')}
+   out.innerHTML=`<div class="done"><svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><div><b>${r.length>1?'Your files are ready':'Your file is ready'}</b><span>${kb(a)} to ${kb(b)}</span></div></div>`+(t.id.startsWith('compress')?`<div class="meter"><i style="--w:${Math.min(100,b/a*100)}%"></i></div><p class="msg">${Math.max(0,Math.round((1-b/a)*100))}% smaller</p>`:'')+r.map(x=>{const u=URL.createObjectURL(x.blob);urls.push(u);return`<a class="btn alt" style="display:block;margin-top:8px" download="${esc(x.name)}" href="${u}">Download ${esc(x.name)}</a>`}).join('');chain(t,r,out)}
   catch(e){out.innerHTML=`<p class="msg err">${esc(e.message||'Could not process that file. Check that it is a valid PDF without a password.')}</p>`}
   go.disabled=false};
  d.showModal()}
@@ -117,3 +117,50 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||document.query
 
 $('#chips').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pick')){e.preventDefault();$('#smart').click()}});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---- page thumbnails: they fill the existing "pages" box, so the tools' run() is unchanged ---- */
+async function thumbs(t,file,d){
+ d.querySelector('.th')?.remove();
+ const inp=d.querySelector('[data-k=pages]');
+ if(!['split','delete','organize','rotate'].includes(t.id)||!inp)return;
+ inp.value='';inp.readOnly=false;if(!file)return;
+ const box=document.createElement('div');box.className='th';box.textContent='Loading pages…';inp.parentNode.before(box);
+ let pdf;try{pdf=await openPdf(file)}catch(e){box.textContent=e.message;return}
+ // shortcut: 100-page cap, render lazily on scroll if bigger files matter
+ if(pdf.numPages>100){box.textContent='Over 100 pages: type the page numbers below.';return}
+ const cv=[];
+ for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),v=pg.getViewport({scale:160/Math.max(...pg.view.slice(2))}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(!box.isConnected)return;cv.push(c)}
+ const org=t.id==='organize',angle=d.querySelector('[data-k=angle]'),sel=new Set();
+ let order=cv.map((_,i)=>i),drag;inp.readOnly=true;
+ const move=(a,b)=>{if(b<0||b>=order.length)return;order.splice(b,0,...order.splice(a,1));draw()};
+ const draw=()=>{inp.value=(org?order:[...sel].sort((a,b)=>a-b)).map(i=>i+1).join(',');box.textContent='';
+  order.forEach((p,pos)=>{const f=document.createElement('figure'),c=document.createElement('canvas');c.width=cv[p].width;c.height=cv[p].height;c.getContext('2d').drawImage(cv[p],0,0);
+   if(angle&&(!sel.size||sel.has(p)))c.style.transform=`rotate(${angle.value}deg)`;
+   f.append(c,'Page '+(p+1));
+   if(org){f.draggable=true;f.ondragstart=e=>{drag=pos;e.dataTransfer.setData('text','')};f.ondragover=e=>e.preventDefault();f.ondrop=e=>{e.preventDefault();move(drag,pos)};
+    const bar=document.createElement('div');[['←','Move earlier',()=>move(pos,pos-1)],['⧉','Duplicate',()=>{order.splice(pos,0,p);draw()}],['→','Move later',()=>move(pos,pos+1)]].forEach(([x,l,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.ariaLabel=l;b.onclick=fn;bar.append(b)});f.append(bar)}
+   else{f.tabIndex=0;f.role='button';f.ariaPressed=sel.has(p);f.className=sel.has(p)?'sel':'';f.onclick=()=>{sel.has(p)?sel.delete(p):sel.add(p);draw();box.children[pos].focus()};f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}}}
+   box.append(f)})};
+ if(angle)angle.onchange=draw;
+ draw()}
+
+/* ---- use this result in another tool ---- */
+function chain(t,r,out){
+ if(r.length!==1||!r[0].name.endsWith('.pdf')||t.id==='protect')return;
+ const row=document.createElement('div');row.className='chips';row.append('Use this result in:');
+ ['compress','protect','numbers'].filter(id=>id!==t.id).forEach(id=>{const next=T.find(x=>x.id===id),b=document.createElement('button');b.type='button';b.className='chip';b.textContent=next.n;
+  b.onclick=()=>{pending=[new File([r[0].blob],r[0].name,{type:'application/pdf'})];history.replaceState(null,'','#'+id);openTool(next);pending=[]};row.append(b)});
+ out.append(row)}
+
+/* ---- theme toggle with circular wipe ---- */
+{const b=$('#theme'),root=document.documentElement,menu=$('#menu');
+ const paint=()=>{const dark=root.dataset.theme==='dark';b.querySelector('i').className='ph ph-'+(dark?'moon':'sun');b.querySelector('span').textContent=dark?'Dark':'Light';b.ariaLabel=`Switch to ${dark?'light':'dark'} mode`;document.querySelector('meta[name=theme-color]').content=dark?'#15131C':'#FFC9A8'};
+ const place=()=>b.style.right=root.clientWidth-menu.getBoundingClientRect().left+12+'px';
+ new ResizeObserver(place).observe(menu);addEventListener('resize',place);
+ b.onclick=()=>{const flip=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';paint()};
+  if(RM||!document.startViewTransition)return flip();
+  const k=b.getBoundingClientRect(),x=k.left+k.width/2,y=k.top+k.height/2,end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  root.classList.add('wipe');const v=document.startViewTransition(flip);
+  v.ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${end}px at ${x}px ${y}px)`]},{duration:1100,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'}));
+  v.finished.finally(()=>root.classList.remove('wipe'))};
+ paint()}
