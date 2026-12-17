@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiln: every file, any format</title>
+<meta name="description" content="Merge, split, convert and edit PDFs and images. Runs in your browser, files never leave your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFC9A8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="bg" id="bg"><div class="bl b1"></div><div class="bl b2"></div><div class="bl b3"></div></div>
+<a class="skip" href="#catalog">Skip to the tools</a>
+<header class="bar">
+  <a class="logo" href="#">kiln</a>
+  <span class="note"><i class="ph ph-shield-check"></i> Browser tools keep files on your device</span>
+  <button class="menu" id="menu" aria-label="Open menu" aria-haspopup="dialog"><i class="ph ph-list"></i><span>Menu</span></button>
+</header>
+<main id="main">
+  <div class="top">
+  <section class="hero">
+    <h1>Every file,<span>any format.</span></h1>
+    <p>Merge, split, rotate, stamp and convert. Pick a tool below, drop your files, download the result.</p>
+    <div class="find">
+      <i class="ph ph-magnifying-glass"></i>
+      <input id="q" type="search" placeholder="Search tools: merge, jpg, word, ocr..." aria-label="Search tools">
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+  <div class="stack" aria-hidden="true">
+    <div class="pg p1"><i class="ph ph-file-doc"></i><b>.docx</b><s></s><s></s><s></s><s></s></div>
+    <div class="pg p3"><i class="ph ph-file-jpg"></i><b>.jpg</b><s></s><s></s><s></s><s></s></div>
+    <div class="pg p2"><i class="ph ph-file-pdf"></i><b>.pdf</b><s></s><s></s><s></s><s></s></div>
+  </div>
+  </div>
+  <div id="banner"></div>
+  <div id="catalog"></div>
+</main>
+<footer>Kiln B &middot; built with HTML, CSS, JavaScript and Python</footer>
+<dialog id="dlg"></dialog>
+<dialog id="side" aria-label="Menu">
+  <div class="sh"><b>Menu</b><button class="x" aria-label="Close menu" onclick="document.getElementById('side').close()"><i class="ph ph-x"></i></button></div>
+  <div class="sb">
+    <button class="sbtn" data-act="search"><i class="ph ph-magnifying-glass"></i>Search tools<kbd>/</kbd></button>
+    <button class="sbtn" data-act="file"><i class="ph ph-upload-simple"></i>Drop or choose a file</button>
+    <h4>Jump to</h4>
+    <nav class="sn" id="sn"></nav>
+    <h4>At a glance</h4>
+    <div class="stat" id="sstat"></div>
+    <h4>Good to know</h4>
+    <ul class="facts">
+      <li><i class="ph ph-shield-check"></i>Browser tools never upload your file. Everything happens on your device.</li>
+      <li><i class="ph ph-cloud-arrow-up"></i>Engine tools upload the file, convert it and delete it straight away. Limit 25 MB.</li>
+      <li><i class="ph ph-wifi-slash"></i>Once Kiln has loaded, the browser tools keep working offline.</li>
+      <li><i class="ph ph-keyboard"></i>Press <kbd>/</kbd> to search, <kbd>M</kbd> for this menu, <kbd>Esc</kbd> to close.</li>
+    </ul>
+    <p class="sf">Kiln B &middot; HTML, CSS, JavaScript and Python</p>
+  </div>
+</dialog>
+<div id="veil" aria-hidden="true"><div><i class="ph ph-upload-simple"></i><b>Drop to see the tools that fit your file</b></div></div>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
