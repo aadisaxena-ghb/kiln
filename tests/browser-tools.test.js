@@ -1,0 +1,48 @@
+// Runs the real browser tools in jsdom on real PDFs.  Needs qpdf for the password test.
+// npm i --no-save jsdom pdf-lib jszip && node tests/browser-tools.test.js
+const fs=require('fs'),path=require('path'),os=require('os'),{JSDOM}=require('jsdom'),{execSync}=require('child_process');
+const root=path.join(__dirname,'..')+'/',tmp=fs.mkdtempSync(path.join(os.tmpdir(),'kiln-'));
+const dom=new JSDOM(fs.readFileSync(root+'index.html','utf8'),{runScripts:'outside-only',url:'http://localhost/'});
+const w=dom.window;
+w.setImmediate=setImmediate;w.clearImmediate=clearImmediate;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.eval(fs.readFileSync(require.resolve('pdf-lib/dist/pdf-lib.js'),'utf8'));w.eval(fs.readFileSync(require.resolve('jszip/dist/jszip.js'),'utf8'));const PDFLib=w.PDFLib,JSZip=w.JSZip;w.matchMedia=()=>({matches:true});
+w.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};
+w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.URL.createObjectURL=()=>'blob:x';w.URL.revokeObjectURL=()=>{};
+let code=fs.readFileSync(root+'app.js','utf8').replace("await needZip();","").replace("await z.generateAsync({type:'blob'})","new Blob([await z.generateAsync({type:'uint8array'})])");
+w.eval(code+";window.__T=T;window.__esc=esc;window.__pick=pick;");
+const T=w.__T,tool=id=>T.find(t=>t.id===id);
+const mk=async(sizes)=>{const d=await PDFLib.PDFDocument.create();sizes.forEach(s=>d.addPage(w.Array.from(s)));return Buffer.from(await d.save())};
+const file=(name,buf)=>({name,size:buf.length,type:'application/pdf',arrayBuffer:async()=>new w.Uint8Array(buf).buffer});
+const read=b=>new Promise(r=>{const fr=new w.FileReader();fr.onload=()=>r(new w.Uint8Array(fr.result));fr.readAsArrayBuffer(b)});
+const open=async x=>PDFLib.PDFDocument.load(await read(x.blob));
+let pass=0,fail=0;const ok=(n,c,extra='')=>{c?pass++:fail++;console.log((c?'PASS':'FAIL')+'  '+n+(c?'':'  '+extra))};
+const throws=async(n,fn,re)=>{try{await fn();ok(n,false,'did not throw')}catch(e){ok(n,re.test(e.message),e.message)}};
+(async()=>{
+ const A=await mk([[200,300],[210,310],[220,320]]),B=await mk([[100,100],[110,110]]);
+ const fa=file('a.pdf',A),fb=file('b.pdf',B),O={pages:''};
+ let r=await tool('merge').run([fa,fb]);ok('merge: 5 pages',(await open(r[0])).getPageCount()===5);
+ r=await tool('split').run([fa],{pages:'2-3'});ok('split extract 2-3: 2 pages',(await open(r[0])).getPageCount()===2);
+ r=await tool('split').run([fa],{pages:''});const z=await JSZip.loadAsync(await read(r[0].blob));ok('split every page: zip with 3 files',Object.keys(z.files).length===3);
+ r=await tool('delete').run([fa],{pages:'2'});const dd=await open(r[0]);ok('remove page 2: 2 pages, page1 height 300',dd.getPageCount()===2&&dd.getPage(0).getHeight()===300);
+ await throws('remove pages: blank input is rejected',()=>tool('delete').run([fa],{pages:''}),/Enter the pages/);
+ r=await tool('organize').run([fa],{pages:'3,1'});const oo=await open(r[0]);ok('organize 3,1: first page is old page 3',oo.getPageCount()===2&&oo.getPage(0).getHeight()===320);
+ r=await tool('rotate').run([fa],{angle:'90',pages:'1'});const rr=await open(r[0]);ok('rotate p1 by 90',rr.getPage(0).getRotation().angle===90&&rr.getPage(1).getRotation().angle===0);
+ r=await tool('crop').run([fa],{top:'10',right:'20',bottom:'30',left:'40'});const cb=(await open(r[0])).getPage(0).getCropBox();ok('crop box w=140 h=260',cb.width===140&&cb.height===260,JSON.stringify(cb));
+ r=await tool('crop').run([fa],{top:'',right:'',bottom:'',left:''});ok('crop with blanks does not crash',(await open(r[0])).getPageCount()===3);
+ await throws('crop removing whole page is rejected',()=>tool('crop').run([fa],{top:'200',right:'0',bottom:'200',left:'0'}),/remove the whole page/);
+ r=await tool('watermark').run([fa],{text:'DRAFT',size:'64',op:'0.25'});ok('watermark works',(await open(r[0])).getPageCount()===3);
+ r=await tool('watermark').run([fa],{text:'DRAFT',size:'abc',op:'9'});ok('watermark clamps bad size/opacity',(await open(r[0])).getPageCount()===3);
+ await throws('watermark non-Latin text gives friendly error',()=>tool('watermark').run([fa],{text:'\u0928\u092e\u0938\u094d\u0924\u0947',size:'64',op:'.3'}),/cannot draw/);
+ await throws('watermark empty text is rejected',()=>tool('watermark').run([fa],{text:' ',size:'64',op:'.3'}),/Type the watermark/);
+ r=await tool('numbers').run([fa],{pos:'right'});ok('page numbers work',(await open(r[0])).getPageCount()===3);
+ r=await tool('sign').run([fa],{text:'Asha K',page:'last',x:'75',y:'90',size:'28',color:'blue'});ok('sign works',(await open(r[0])).getPageCount()===3);
+ r=await tool('editpdf').run([fa],{text:'Hello',page:'99',x:'',y:'',size:'',color:'black'});ok('add text: out-of-range page and blanks do not crash',(await open(r[0])).getPageCount()===3);
+ fs.writeFileSync(tmp+'/plain.pdf',A);execSync(`qpdf --encrypt pw pw 256 -- ${tmp}/plain.pdf ${tmp}/enc.pdf`);
+ await throws('password-protected PDF is refused with a clear message',()=>tool('merge').run([file('enc.pdf',fs.readFileSync(tmp+'/enc.pdf'))]),/password-protected/);
+ await throws('garbage file is refused with a clear message',()=>tool('rotate').run([file('x.pdf',Buffer.from('not a pdf'))],{angle:'90',pages:''}),/valid PDF/);
+ ok('esc neutralises HTML',w.__esc('<img src=x onerror=alert(1)>"')==='&lt;img src=x onerror=alert(1)&gt;&quot;');
+ ok('pick handles ranges, blanks, out-of-range',JSON.stringify([w.__pick('1-3,5,9',6),w.__pick('',3)])==='[[0,1,2,4],[0,1,2]]');
+ await throws('pick: junk or out-of-range input is rejected, not an empty PDF',async()=>w.__pick('abc',3),/No pages match/);
+ await throws('split: out-of-range page is rejected',()=>tool('split').run([fa],{pages:'9'}),/This PDF has 3 pages/);
+ ok('engine tools fail clearly when KILN_API is unset',await tool('protect').run([fa],{password:'x'}).then(()=>false,e=>/not connected/.test(e.message)));
+ console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
+})().catch(e=>{console.error('HARNESS ERROR',e);process.exit(2)});
