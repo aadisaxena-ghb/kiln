@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: kiln
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_MB
+        value: "25"
