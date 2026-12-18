@@ -155,7 +155,7 @@ function chain(t,r,out){
 
 /* ---- theme toggle with circular wipe ---- */
 {const b=$('#theme'),root=document.documentElement,menu=$('#menu');
- const paint=()=>{const dark=root.dataset.theme==='dark';b.querySelector('i').className='ph ph-'+(dark?'moon':'sun');b.querySelector('span').textContent=dark?'Dark':'Light';b.ariaLabel=`Switch to ${dark?'light':'dark'} mode`;document.querySelector('meta[name=theme-color]').content=dark?'#15131C':'#FFC9A8'};
+ const paint=()=>{const dark=root.dataset.theme==='dark';b.querySelector('i').className='ph ph-'+(dark?'moon':'sun');b.querySelector('span').textContent=dark?'Dark':'Light';b.ariaLabel=`Switch to ${dark?'light':'dark'} mode`;document.querySelector('meta[name=theme-color]').content=dark?'#0E0A09':'#FFC9A8'};
  const place=()=>b.style.right=root.clientWidth-menu.getBoundingClientRect().left+12+'px';
  new ResizeObserver(place).observe(menu);addEventListener('resize',place);
  b.onclick=()=>{const flip=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';paint()};
