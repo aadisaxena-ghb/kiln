@@ -1,5 +1,5 @@
 // Network first for Kiln's own files (so deploys show up), cache first for CDN libraries and fonts.
-const V = 'kiln-b-4', SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
+const V = 'kiln-b-5', SHELL = ['./', 'index.html', 'style.css', 'app.js', 'pet.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
 const CDN = /^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com|fonts\.(googleapis|gstatic)\.com)$/;
 const keep = (r, x) => { if (x.ok || x.type === 'opaque') { const k = x.clone(); caches.open(V).then(c => c.put(r, k)); } return x; };
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

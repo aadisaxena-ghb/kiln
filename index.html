@@ -49,26 +49,56 @@
 <dialog id="side" aria-label="Menu">
   <div class="sh"><b>Menu</b><button class="x" aria-label="Close menu" onclick="document.getElementById('side').close()"><i class="ph ph-x"></i></button></div>
   <div class="sb">
-    <button class="sbtn" data-act="search"><i class="ph ph-magnifying-glass"></i>Search tools<kbd>/</kbd></button>
-    <button class="sbtn" data-act="file"><i class="ph ph-upload-simple"></i>Drop or choose a file</button>
-    <h4>Jump to</h4>
-    <nav class="sn" id="sn"></nav>
-    <h4>At a glance</h4>
-    <div class="stat" id="sstat"></div>
-    <h4>Good to know</h4>
-    <ul class="facts">
-      <li><i class="ph ph-shield-check"></i>Browser tools never upload your file. Everything happens on your device.</li>
-      <li><i class="ph ph-cloud-arrow-up"></i>Engine tools upload the file, convert it and delete it straight away. Limit 25 MB.</li>
-      <li><i class="ph ph-wifi-slash"></i>Once Kiln has loaded, the browser tools keep working offline.</li>
-      <li><i class="ph ph-keyboard"></i>Press <kbd>/</kbd> to search, <kbd>M</kbd> for this menu, <kbd>Esc</kbd> to close.</li>
-    </ul>
-    <p class="sf">Kiln B &middot; HTML, CSS, JavaScript and Python</p>
+    <div id="menu-main" class="sb-pane">
+      <button class="sbtn" id="pet-menu-btn"><span class="chipc" style="--c:var(--peach)"><i class="ph ph-paw-print"></i></span>Pet settings<small id="pet-badge">3D Origami Fox &bull; On</small></button>
+      <button class="sbtn" data-act="search"><i class="ph ph-magnifying-glass"></i>Search tools<kbd>/</kbd></button>
+      <button class="sbtn" data-act="file"><i class="ph ph-upload-simple"></i>Drop or choose a file</button>
+      <h4>Jump to</h4>
+      <nav class="sn" id="sn"></nav>
+      <h4>At a glance</h4>
+      <div class="stat" id="sstat"></div>
+      <h4>Good to know</h4>
+      <ul class="facts">
+        <li><i class="ph ph-shield-check"></i>Browser tools never upload your file. Everything happens on your device.</li>
+        <li><i class="ph ph-cloud-arrow-up"></i>Engine tools upload the file, convert it and delete it straight away. Limit 25 MB.</li>
+        <li><i class="ph ph-wifi-slash"></i>Once Kiln has loaded, the browser tools keep working offline.</li>
+        <li><i class="ph ph-keyboard"></i>Press <kbd>/</kbd> to search, <kbd>M</kbd> for this menu, <kbd>Esc</kbd> to close.</li>
+      </ul>
+      <p class="sf">Kiln B &middot; HTML, CSS, JavaScript and Python</p>
+    </div>
+    <div id="pet-view" class="sb-pane" hidden>
+      <button class="sbtn" id="pet-back"><i class="ph ph-arrow-left"></i>Back to menu</button>
+      <h4>Pet settings</h4>
+      <div class="pet-card active">
+        <div class="pet-card-top">
+          <span class="pet-rank">#1 &middot; Active</span>
+          <b>3D Origami Fox</b>
+          <p>Chases your cursor, stops short to watch, doubts PDFs (?), thinks while processing (&hellip;), and backflips when done!</p>
+        </div>
+        <canvas id="pet-preview" width="168" height="108"></canvas>
+      </div>
+      <div class="pet-box">
+        <label class="pet-toggle"><input id="pet-enable" type="checkbox" checked><span>Enable cursor pet</span></label>
+        <label class="pet-toggle"><input id="pet-react" type="checkbox" checked><span>React to PDF drops &amp; processing</span></label>
+        <label class="pet-range"><span>Fox size</span><input id="pet-size" type="range" min="32" max="88" value="48"><output id="pet-size-val">48px</output></label>
+        <label class="pet-range"><span>Stop distance</span><input id="pet-dist" type="range" min="32" max="108" value="52"><output id="pet-dist-val">52px</output></label>
+      </div>
+      <h4>Try fox gestures</h4>
+      <div class="pet-tests">
+        <button class="sbtn" type="button" data-pet-test="doubt"><span class="chipc" style="--c:var(--peach)">?</span>Put in PDF (Doubt)</button>
+        <button class="sbtn" type="button" data-pet-test="think"><span class="chipc" style="--c:var(--lilac)">&hellip;</span>Process (Think)</button>
+        <button class="sbtn" type="button" data-pet-test="flip"><span class="chipc" style="--c:var(--mint)"><i class="ph ph-arrows-clockwise"></i></span>Done (Backflip!)</button>
+        <button class="sbtn" type="button" data-pet-test="idle"><i class="ph ph-cursor"></i>Follow &amp; watch</button>
+      </div>
+    </div>
   </div>
 </dialog>
 <div id="veil" aria-hidden="true"><div><i class="ph ph-upload-simple"></i><b>Drop to see the tools that fit your file</b></div></div>
+<canvas id="fox-cv" aria-hidden="true"></canvas>
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="pet.js"></script>
 </body>
 </html>

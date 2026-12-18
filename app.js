@@ -6,6 +6,7 @@ const openPdf=async f=>{await lib('pdfjs','https://cdnjs.cloudflare.com/ajax/lib
 const fit=(pg,s)=>{const b=pg.getViewport({scale:1});return Math.min(s,Math.sqrt(16e6/(b.width*b.height)))};
 const safe=fn=>{try{return fn()}catch{throw Error('That text has characters the PDF fonts cannot draw. Use English letters, numbers and common symbols.')}};
 const $=s=>document.querySelector(s);
+const pet=(state,ms)=>{try{if(typeof CustomEvent==='function')dispatchEvent(new CustomEvent('kiln:pet',{detail:{state,ms}}))}catch{}};
 const ab=f=>f.arrayBuffer(),load=async f=>{const b=await ab(f);try{return await PDFDocument.load(b)}catch(e){const enc=e instanceof PDFLib.EncryptedPDFError||/\/Encrypt\b/.test(new TextDecoder('latin1').decode(b));throw Error(enc?'This PDF is password-protected. Unlock it first, then try again.':'This file does not look like a valid PDF.')}};
 const pdfOut=async(d,name)=>({name,blob:new Blob([await d.save()],{type:'application/pdf'})});
 const stem=f=>f.name.replace(/\.[^.]+$/,'');
@@ -58,7 +59,7 @@ const fits=(t,f)=>t.ok&&t.acc&&t.acc.split(',').some(a=>a==='image/*'?f.type.sta
 const io=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target;clearTimeout(t._tm);if(e.isIntersecting){t.classList.add('in');t._tm=setTimeout(()=>t.style.setProperty('--d','0ms'),1000)}else{t.style.setProperty('--ty',(e.boundingClientRect.top<innerHeight/2?-46:46)+'px');t.style.setProperty('--d',(t.dataset.i||0)*55+'ms');t.classList.remove('in')}}),{rootMargin:'-8% 0px -8% 0px'});
 function reveal(){io.disconnect();document.querySelectorAll('.tiles').forEach(g=>[...g.children].forEach((t,i)=>{if(RM){t.classList.add('in');return}t.dataset.i=i%8;t.style.setProperty('--d',(i%8)*55+'ms');io.observe(t)}));document.querySelectorAll('.grp>div:first-child').forEach(h=>{if(RM)h.classList.add('in');else io.observe(h)})}
 function banner(){const b=$('#banner');if(!pending.length){b.innerHTML='';return}const n=T.filter(t=>pending.some(f=>fits(t,f))).length;b.innerHTML=`<div class="banner"><i class="ph ph-sparkle"></i><span><b>${n} tools</b> fit ${pending.length>1?pending.length+' files':esc(pending[0].name)}</span><button id="clr">Clear</button></div>`}
-function setPending(fs){pending=fs;render();if(fs.length)$('#banner').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function setPending(fs){pending=fs;render();if(fs.length){pet('doubt',2200);$('#banner').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}}
 function render(){const c=$('#catalog');c.innerHTML='';for(const g in G){const l=T.filter(t=>t.g===g&&(filter==='all'||(filter==='ready'?!!t.ok:!t.ok))&&(t.n+t.d).toLowerCase().includes(term)&&(!pending.length||pending.some(f=>fits(t,f))));if(!l.length)continue;const s=document.createElement('section');s.className='grp';s.dataset.g=g;s.innerHTML=`<div><h2>${G[g][0]}</h2><p class="gd">${G[g][1]}</p></div><div class="tiles">${l.map(t=>`<button class="tile ${t.ok?'':'later'}" data-id="${t.id}"><span class="ic"><i class="ph ph-${t.i}"></i></span><i class="ph ph-arrow-up-right go"></i><strong>${t.n}</strong><span class="d">${t.d}</span><span class="tag ${t.ok?(t.srv?'e':'b'):'p'}">${t.ok?(t.srv?'Uses the Python engine':'Works in your browser'):'Planned'}</span></button>`).join('')}</div>`;c.append(s)}if(!c.children.length)c.innerHTML='<p class="msg" style="padding:40px 0">No tools match. Try a file type like "jpg" or "word".</p>';banner();reveal()}
 $('#chips').innerHTML=[['all','All tools'],['ready','Ready now'],['soon','Planned']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('')+'<label class="chip pick" tabindex="0"><i class="ph ph-upload-simple"></i> Drop or choose a file<input id="smart" type="file" multiple hidden></label>';
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||!b.dataset.f)return;filter=b.dataset.f==='soon'?'notready':b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
@@ -70,27 +71,29 @@ render();
 addEventListener('hashchange',route);route();
 function route(){const t=T.find(x=>x.id===location.hash.slice(1));if(t)openTool(t);else if($('#dlg').open)$('#dlg').close()}
 $('#dlg').onclose=()=>{if(location.hash)history.replaceState(null,'',location.pathname)};
-function openTool(t){const d=$('#dlg');let files=[],urls=[];d.setAttribute('aria-labelledby','dt');d.addEventListener('close',()=>urls.forEach(u=>URL.revokeObjectURL(u)),{once:true});
+function openTool(t){const d=$('#dlg');let files=[],urls=[];d.setAttribute('aria-labelledby','dt');d.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));pet('idle')},{once:true});
  const head=`<div class="dh"><div><h3 id="dt">${t.n}</h3><p>${t.d}</p></div><button class="x" aria-label="Close" onclick="closeTool()"><i class="ph ph-x"></i></button></div>`;
  if(!t.ok){d.innerHTML=head+`<div class="db"><div class="srvbox"><b>Planned.</b><p class="msg">${t.n} needs engines the backend does not have yet, such as OCR or an AI model. It is on the roadmap.</p></div></div>`;d.showModal();return}
  const opts=(t.opts||[]).map(o=>o.t==='select'?`<label class="o">${o.l}<select data-k="${o.k}">${o.v.map((v,i)=>`<option value="${v}">${(o.lb||o.v.map(x=>x+(o.k==='angle'?'\u00b0':'')))[i]}</option>`).join('')}</select></label>`:`<label class="o">${o.l}<input data-k="${o.k}" type="${o.t}" value="${o.df??''}">${o.h?`<small>${o.h}</small>`:''}</label>`).join('');
  d.innerHTML=head+`<div class="db"><label class="drop" id="dz" tabindex="0" role="button"${t.nofile?' style="display:none"':''}><i class="ph ph-upload-simple"></i><b>${t.multi?'Drop '+(t.acc===PDF?'PDFs':t.acc===IMG?'images':'files')+' here':'Drop a '+(t.acc===PDF?'PDF':t.acc===IMG?'image':'file')+' here'}</b><small>or click, or press Enter, to choose</small><input id="fi" type="file" hidden accept="${t.acc}" ${t.multi?'multiple':''}></label><ul class="fl" id="fl"></ul>${opts}${t.srv&&!window.KILN_API?'<div class="srvbox"><b>The Python engine is not connected yet.</b><p class="msg">This tool needs it. Start it with backend/run-local.bat (Windows) or run-local.sh, then set KILN_API in config.js. The README has the steps.</p></div>':''}${t.note?`<p class="msg">${t.note}</p>`:''}${t.srv?`<p class="msg">${t.nofile?'This tool sends the address to the Kiln server, which loads the page for you.':'This tool uploads your file to the Kiln server. It is deleted right after conversion.'}</p>`:''}<button class="btn" id="go" ${t.nofile?'':'disabled'}>${t.nofile?t.n:t.multi?'Add files to start':'Add a file to start'}</button><div id="out" aria-live="polite"></div></div>`;
  const fl=$('#fl'),go=$('#go'),out=$('#out'),dz=$('#dz');
  const draw=()=>{fl.innerHTML=files.map((f,i)=>`<li><span>${esc(f.name)}</span><button data-i="${i}" aria-label="Remove ${esc(f.name)}"><i class="ph ph-x"></i></button></li>`).join('');go.disabled=!files.length&&!t.nofile;go.textContent=files.length||t.nofile?t.n:(t.multi?'Add files to start':'Add a file to start');out.innerHTML='';thumbs(t,files[0],d)};
- const add=l=>{files=t.multi?files.concat([...l]):[...l].slice(0,1);draw()};
+ const add=l=>{files=t.multi?files.concat([...l]):[...l].slice(0,1);draw();if(l&&l.length)pet('doubt',2000)};
  $('#fi').onchange=e=>add(e.target.files);
  fl.onclick=e=>{const b=e.target.closest('button');if(b){files.splice(+b.dataset.i,1);draw()}};
  dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#fi').click()}};
- dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
+ dz.ondragover=e=>{e.preventDefault();dz.classList.add('on');pet('doubt',900)};dz.ondragleave=()=>dz.classList.remove('on');
  dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');add(e.dataTransfer.files)};
  if(pending.length){const m=pending.filter(f=>fits(t,f));if(m.length)add(m)}
  go.onclick=async()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[];const o={};d.querySelectorAll('[data-k]').forEach(x=>o[x.dataset.k]=x.value);go.disabled=true;
+  pet('think');
   out.innerHTML='<div class="proc"><div class="kiln" aria-hidden="true"><i class="kp fin"></i><i class="kp fout"></i><div class="kb"><div class="km"><div class="kd"></div></div></div></div><div><b>Firing your file</b><small>Into the kiln, out comes the result.</small></div></div>';
   try{const t0=performance.now(),r=await t.run(files,o),e=performance.now()-t0;await new Promise(z=>setTimeout(z,RM?0:Math.max(1,Math.ceil(e/2400))*2400-e));  // let the kiln finish its cycle so the file slides out as the result lands
   
+   pet('flip');
    const kb=n=>n>1048576?(n/1048576).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB',a=files.reduce((m,f)=>m+f.size,0),b=r.reduce((m,x)=>m+x.blob.size,0);
    out.innerHTML=`<div class="done"><svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><div><b>${r.length>1?'Your files are ready':'Your file is ready'}</b><span>${kb(a)} to ${kb(b)}</span></div></div>`+(t.id.startsWith('compress')?`<div class="meter"><i style="--w:${Math.min(100,b/a*100)}%"></i></div><p class="msg">${Math.max(0,Math.round((1-b/a)*100))}% smaller</p>`:'')+r.map(x=>{const u=URL.createObjectURL(x.blob);urls.push(u);return`<a class="btn alt" style="display:block;margin-top:8px" download="${esc(x.name)}" href="${u}">Download ${esc(x.name)}</a>`}).join('');chain(t,r,out);if(t.id.startsWith('compress')){const c=document.createElement('div');c.className='cmp';out.append(c);compare(files[0],r[0].blob,c,kb(a)+' \u2192 '+kb(b))}}
-  catch(e){out.innerHTML=`<p class="msg err">${esc(e.message||'Could not process that file. Check that it is a valid PDF without a password.')}</p>`}
+  catch(e){pet('doubt',1600);out.innerHTML=`<p class="msg err">${esc(e.message||'Could not process that file. Check that it is a valid PDF without a password.')}</p>`}
   go.disabled=false};
  d.showModal()}
 
@@ -99,7 +102,7 @@ function closeTool(){const d=$('#dlg'),b=document.querySelector(`.tile[data-id="
 $('#banner').onclick=e=>{if(e.target.id==='clr'){pending=[];render()}};
 $('#chips').addEventListener('change',e=>{if(e.target.id==='smart')setPending([...e.target.files])});
 let dc=0;const veil=$('#veil'),hasF=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
-addEventListener('dragenter',e=>{if(hasF(e)&&!$('#dlg').open){dc++;veil.classList.add('on')}});
+addEventListener('dragenter',e=>{if(hasF(e)&&!$('#dlg').open){dc++;veil.classList.add('on');pet('doubt',1200)}});
 addEventListener('dragleave',e=>{if(hasF(e)&&!$('#dlg').open){dc=Math.max(0,dc-1);if(!dc)veil.classList.remove('on')}});
 addEventListener('dragover',e=>{if(hasF(e))e.preventDefault()});
 addEventListener('drop',e=>{if(!hasF(e))return;e.preventDefault();dc=0;veil.classList.remove('on');if(!$('#dlg').open)setPending([...e.dataTransfer.files])});
