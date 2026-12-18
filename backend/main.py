@@ -93,7 +93,10 @@ def process(tool, src, work, level, password, lang, opt=None):
     elif tool == "unlock":
         run(["qpdf", f"--password={password}", "--decrypt", str(src), str(out)], work, 120, ok=(0, 3))
     elif tool == "repair":
-        run(["qpdf", str(src), str(out)], work, 120, ok=(0, 3))
+        try:
+            run(["qpdf", str(src), str(out)], work, 120, ok=(0, 3))
+        except HTTPException:
+            extra.repair_fitz(src, out)  # qpdf cannot rebuild a file with no trailer (cut-off downloads); PyMuPDF can
     elif tool == "pdf2word":
         out = work / "output.docx"
         run([sys.executable, "-c", PDF2DOCX, str(src), str(out)], work, 240)
