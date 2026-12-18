@@ -48,7 +48,7 @@ Built with a **zero-build-step vanilla frontend** (HTML, CSS, ES6+ JavaScript, S
 | **Convert to PDF** | JPG / PNG / WebP to PDF | Word to PDF (`.doc/.docx/.odt/.rtf`), PowerPoint to PDF (`.ppt/.pptx/.odp`), Excel to PDF (`.xls/.xlsx/.ods/.csv`), HTML / URL to PDF |
 | **Convert from PDF** | PDF to JPG (Standard/High/Max, auto-ZIP) | PDF to Word (`.docx`), PDF to PowerPoint (`.pptx` with editable text boxes over artwork), PDF to Excel (`.xlsx` table extraction + text fallback), PDF to PDF/A-2b |
 | **Edit & Mark Up** | Watermark, Page numbers, Sign PDF, Add text to PDF | — |
-| **Optimize & Protect** | Compress (quick, offline image-based) | Compress PDF (Ghostscript `screen`/`ebook`/`printer`), Protect PDF (256-bit AES), Unlock PDF, Redact PDF (custom terms + email/phone/Aadhaar/PAN), Repair PDF |
+| **Optimize & Protect** | Compress (quick, offline image-based) | Compress PDF (Ghostscript `screen`/`ebook`/`printer`), Protect PDF (256-bit AES), Unlock PDF, Redact PDF (custom terms + email/phone/Aadhaar/PAN), Repair PDF (`qpdf` with PyMuPDF fallback for truncated PDFs) |
 | **Smart Tools** | — | OCR PDF (Tesseract: English, Hindi, Tamil), Compare PDF (word-level diff highlights + report page), Summarizer (extractive sentence scoring), Translate PDF (layout-preserving across 21 languages via LibreTranslate) |
 
 ---
@@ -134,7 +134,7 @@ cd backend
 pip install -r requirements.txt -r requirements-dev.txt
 pytest -q
 ```
-Covers endpoint validation, upload size limits (`413`), semaphore backpressure (`503`), SSRF IP/protocol blocking on `html2pdf`, real text removal in `redact`, word-diff `compare`, table extraction in `pdf2xls`, editable slide export in `pdf2ppt`, and conditional roundtrip tests for `qpdf`, Ghostscript, LibreOffice, and `ocrmypdf`.
+Covers endpoint validation, upload size limits (`413`), semaphore backpressure (`503`), SSRF IP/protocol blocking on `html2pdf`, real text removal in `redact`, truncated-PDF recovery in `repair`, word-diff `compare`, table extraction in `pdf2xls`, editable slide export in `pdf2ppt`, and conditional roundtrip tests for `qpdf`, Ghostscript, LibreOffice, and `ocrmypdf`.
 
 **Client-side PDF tools suite (`Node.js` + `jsdom`):**
 ```bash
