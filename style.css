@@ -89,13 +89,19 @@ label.o{display:grid;gap:5px;font-size:14px;font-weight:600}
 .msg{font-size:14px;color:var(--mute);font-weight:500}.msg.err{color:#C22A14;font-weight:700}
 .srvbox{background:var(--card);border:3px solid var(--line,var(--ink));border-radius:18px;padding:20px}
 .proc{display:flex;align-items:center;gap:20px;padding:6px 0}.proc b{display:block;margin-bottom:10px}
-.sheets{position:relative;width:56px;height:66px;flex:none}
-.sheets s{position:absolute;inset:0;border-radius:10px;border:3px solid var(--line,var(--ink));background:var(--lilac);animation:shuf 1.2s ease-in-out infinite}
-.sheets s:nth-child(2){background:var(--peach);animation-delay:.15s}.sheets s:nth-child(3){background:var(--mint);animation-delay:.3s}
-@keyframes shuf{50%{transform:translate(14px,-8px) rotate(8deg)}}
-.ind{height:14px;border-radius:9px;border:3px solid var(--line,var(--ink));background:var(--card);overflow:hidden}
-.ind i{display:block;height:100%;width:40%;background:var(--lilac);animation:sweep 1.1s ease-in-out infinite}
-@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+/* kiln: files slide in behind the body, door closes, glow builds, door opens, result slides out (2.4s, matches the minimum wait in app.js) */
+.proc small{color:var(--mute);font-size:14px}
+.kiln{position:relative;width:200px;height:96px;flex:none}
+.kb{position:absolute;left:50px;bottom:0;width:100px;height:88px;z-index:2;border:3px solid var(--line,var(--ink));border-radius:50px 50px 8px 8px;background:var(--peach);box-shadow:4px 4px 0 var(--sh,var(--ink));display:grid;place-items:end center;padding-bottom:0}
+.km{position:relative;width:46px;height:44px;overflow:hidden;border:3px solid var(--line,var(--ink));border-bottom:0;border-radius:23px 23px 0 0;background:radial-gradient(circle at 50% 100%,#FFF1A8,#FF8A3D 55%,#D9461F);animation:glow 2.4s ease-in-out infinite}
+.kd{position:absolute;inset:0;background:var(--lilac);border-bottom:3px solid var(--line,var(--ink));transform:translateY(-102%);animation:door 2.4s ease-in-out infinite}
+.kp{position:absolute;bottom:0;left:84px;width:32px;height:40px;z-index:1;border:3px solid var(--line,var(--ink));border-radius:6px;background:var(--lilac)}
+.fout{background:var(--mint);opacity:0}
+.fin{animation:fin 2.4s ease-in infinite}.fout{animation:fout 2.4s ease-out infinite}
+@keyframes fin{0%{transform:translateX(-84px)}30%,100%{transform:translateX(0)}}
+@keyframes fout{0%,74%{transform:translateX(0);opacity:0}75%{opacity:1}100%{transform:translateX(84px);opacity:1}}
+@keyframes door{0%,22%{transform:translateY(-102%)}34%,68%{transform:translateY(0)}80%,100%{transform:translateY(-102%)}}
+@keyframes glow{0%,30%{box-shadow:0 0 0 #FF8A3D}50%,62%{box-shadow:0 0 26px 8px #FF8A3Daa}100%{box-shadow:0 0 0 #FF8A3D}}
 .done{display:flex;align-items:center;gap:14px;margin-bottom:6px}.done b{display:block;font:800 26px "Bricolage Grotesque";letter-spacing:-.02em}.done span{color:var(--mute);font-size:14px;font-weight:500}
 .tick{width:48px;height:48px;fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .tick circle{stroke-dasharray:151;stroke-dashoffset:151;animation:draw .6s ease forwards}.tick path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .5s ease forwards}
@@ -104,7 +110,7 @@ label.o{display:grid;gap:5px;font-size:14px;font-weight:600}
 .meter i{display:block;height:100%;width:var(--w);background:var(--mint);animation:grow 1s .3s cubic-bezier(.2,.7,.2,1) both}
 @keyframes grow{from{width:0}}
 @media(max-width:760px){.grp{grid-template-columns:1fr;gap:16px}.grp>div:first-child{position:static}}
-@media(prefers-reduced-motion:reduce){.hero h1,.hero p,.find,.chips,.pg,.bl{animation:none}html{scroll-behavior:auto}.tile,.grp>div:first-child{opacity:1;transform:none;transition:none}.sheets s,.ind i{animation:none}.tick circle,.tick path{animation:none;stroke-dashoffset:0}.meter i{animation:none}.stack{transform:none}.bl{transform:none}}
+@media(prefers-reduced-motion:reduce){.hero h1,.hero p,.find,.chips,.pg,.bl{animation:none}html{scroll-behavior:auto}.tile,.grp>div:first-child{opacity:1;transform:none;transition:none}.kiln *{animation:none!important}.kd{transform:translateY(-102%)}.km{box-shadow:0 0 18px 4px #FF8A3Daa}.tick circle,.tick path{animation:none;stroke-dashoffset:0}.meter i{animation:none}.stack{transform:none}.bl{transform:none}}
 
 /* ---- side menu ---- */
 .bar{padding-right:calc(clamp(20px,5vw,64px) + 260px)}
@@ -152,3 +158,18 @@ kbd{font:600 12px "Instrument Sans";border:2px solid var(--line,var(--ink));bord
 .th figure.sel{background:var(--mint);box-shadow:0 0 0 3px var(--ink)}
 .th canvas{width:80px;height:80px;object-fit:contain;transition:transform .2s}
 .th button{font:inherit;min-width:28px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+
+/* before / after slider */
+.cmp{margin-top:14px}
+.sl{position:relative;max-width:320px;margin:0 auto}
+.cv{position:relative;border:3px solid var(--line,var(--ink));border-radius:14px;overflow:hidden;background:#fff;line-height:0;box-shadow:4px 4px 0 var(--sh,var(--ink))}
+.cv canvas{display:block;width:100%;height:auto}
+.cv .top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cv::after{content:"";position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:var(--line,var(--ink))}
+.sl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:600px}.sl input::-moz-range-thumb{width:2px;height:600px;border:0}
+.kn{position:absolute;top:50%;left:var(--x,50%);width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;border:3px solid var(--line,var(--ink));border-radius:50%;background:var(--mint);color:var(--ink);font-size:20px;pointer-events:none;box-shadow:3px 3px 0 var(--sh,var(--ink))}
+.sl input:focus-visible~.kn{outline:3px solid var(--line,var(--ink));outline-offset:3px}
+.sl em{position:absolute;top:12px;font:700 12px "Instrument Sans";font-style:normal;background:var(--card);color:var(--ink);border:2px solid var(--line,var(--ink));border-radius:8px;padding:2px 8px;pointer-events:none}
+.sl em:nth-of-type(1){left:12px}.sl em:nth-of-type(2){right:12px}
+.cmp>.msg{text-align:center;font-weight:600}
