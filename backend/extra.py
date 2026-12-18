@@ -298,3 +298,14 @@ def translate(src, work, to):
     out = work / "output.pdf"
     d.save(out, garbage=3, deflate=True)
     return out
+
+
+def repair_fitz(src, out):
+    import fitz
+    try:
+        doc = fitz.open(str(src))
+        if not doc.page_count:
+            raise ValueError
+        doc.save(str(out), garbage=3, deflate=True)
+    except Exception:
+        raise HTTPException(422, "This file could not be repaired. Too much of it is missing.")
