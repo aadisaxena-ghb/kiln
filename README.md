@@ -13,7 +13,7 @@ Built with a **zero-build-step vanilla frontend** (HTML, CSS, ES6+ JavaScript, S
   - **SSRF Guardrails on URL-to-PDF (`html2pdf`):** Validates `http`/`https` schemes, resolves DNS, and blocks non-global/private/loopback/link-local IPs across the initial request, HTTP redirects, and WeasyPrint subresource fetches.
   - **True Content Redaction (`redact`):** Permanently removes matched text and underlying image pixels using PyMuPDF redaction annotations with PDF garbage collection (`garbage=4, clean=True`), plus built-in regex detection for emails, phone numbers, Aadhaar, and PAN numbers.
   - **Ephemeral, Bounded Execution:** Streaming upload size limits (`MAX_MB`, default `25 MB`), per-request isolated `tempfile` directories cleaned up immediately via Starlette `BackgroundTask`, non-blocking concurrency throttling (`BoundedSemaphore`), subprocess timeouts, and `qpdf` 256-bit encryption.
-- **Zero-Framework Frontend Craft:** Accessible `<dialog>` modals, interactive `pdf.js` page thumbnails (visual selection, drag-and-drop/arrow reordering, page duplication, and live rotation previews across Split, Remove, Organize, and Rotate), one-click output chaining (`Compress`, `Protect`, `Page numbers`), light/dark theme toggle with circular View Transitions wipe, `IntersectionObserver` scroll reveals, `prefers-reduced-motion` support, global drag-and-drop smart tool matching, keyboard shortcuts (`/`, `M`, `Esc`), URL hash deep-linking (`#merge`, `#ocr`, etc.), and offline PWA caching (`sw.js`).
+- **Zero-Framework Frontend Craft:** Accessible `<dialog>` modals, interactive `pdf.js` page thumbnails (visual selection, drag-and-drop/arrow reordering, page duplication, and live rotation previews across Split, Remove, Organize, and Rotate), keyboard-accessible Before/After compression preview slider, one-click output chaining (`Compress`, `Protect`, `Page numbers`), light/dark theme toggle with circular View Transitions wipe, custom kiln-firing loading animation, `IntersectionObserver` scroll reveals, `prefers-reduced-motion` support, global drag-and-drop smart tool matching, keyboard shortcuts (`/`, `M`, `Esc`), URL hash deep-linking (`#merge`, `#ocr`, etc.), and offline PWA caching (`sw.js`).
 - **Flexible Deployment:** Runs as a single unified service (FastAPI serves the static UI and dynamically injects `/config.js`) or split across static hosting (e.g. Vercel with security headers in `vercel.json`) + an API container (Docker / Render Blueprint via `render.yaml`).
 
 ---
@@ -70,8 +70,8 @@ Built with a **zero-build-step vanilla frontend** (HTML, CSS, ES6+ JavaScript, S
 ```text
 kiln-b/
 ├── index.html                 # App shell, theme bootstrap, dialogs, keyboard-accessible UI
-├── style.css                  # Responsive layout, light/dark themes, thumbnail grid, reduced-motion support
-├── app.js                     # 30-tool catalog, 13 client-side pipelines, page thumbnails, tool chaining & routing
+├── style.css                  # Responsive layout, light/dark themes, kiln animation, thumbnail & slider UI
+├── app.js                     # 30-tool catalog, 13 client-side pipelines, thumbnails, compare slider & chaining
 ├── config.js                  # Engine API URL config (overridden dynamically when self-hosted)
 ├── sw.js                      # Offline-capable PWA Service Worker
 ├── manifest.webmanifest       # PWA install metadata
