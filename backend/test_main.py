@@ -61,6 +61,16 @@ def test_protect_unlock_roundtrip():
     assert ok.status_code == 200 and ok.content.startswith(b"%PDF")
 
 
+def test_repair_cut_off_file():
+    data = pdf()
+    assert post("repair", data[:-250]).status_code == 200
+
+
+def test_repair_hopeless_file_is_a_clear_error():
+    r = post("repair", b"%PDF-1.4 nope")
+    assert r.status_code == 422 and "could not be" in r.json()["detail"]
+
+
 @need("qpdf")
 def test_repair():
     assert post("repair", pdf()).status_code == 200
