@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..')+'/',tmp=fs.mkdtempSync(path.join(os.tmpdir(
 const dom=new JSDOM(fs.readFileSync(root+'index.html','utf8'),{runScripts:'outside-only',url:'http://localhost/'});
 const w=dom.window;
 w.setImmediate=setImmediate;w.clearImmediate=clearImmediate;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.eval(fs.readFileSync(require.resolve('pdf-lib/dist/pdf-lib.js'),'utf8'));w.eval(fs.readFileSync(require.resolve('jszip/dist/jszip.js'),'utf8'));const PDFLib=w.PDFLib,JSZip=w.JSZip;w.matchMedia=()=>({matches:true});
-w.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};
+w.IntersectionObserver=w.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};
 w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.URL.createObjectURL=()=>'blob:x';w.URL.revokeObjectURL=()=>{};
 let code=fs.readFileSync(root+'app.js','utf8').replace("await needZip();","").replace("await z.generateAsync({type:'blob'})","new Blob([await z.generateAsync({type:'uint8array'})])");
 w.eval(code+";window.__T=T;window.__esc=esc;window.__pick=pick;");
