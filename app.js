@@ -85,10 +85,11 @@ function openTool(t){const d=$('#dlg');let files=[],urls=[];d.setAttribute('aria
  dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');add(e.dataTransfer.files)};
  if(pending.length){const m=pending.filter(f=>fits(t,f));if(m.length)add(m)}
  go.onclick=async()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[];const o={};d.querySelectorAll('[data-k]').forEach(x=>o[x.dataset.k]=x.value);go.disabled=true;
-  out.innerHTML='<div class="proc"><div class="sheets"><s></s><s></s><s></s></div><div style="flex:1"><b>Working on your file</b><div class="ind"><i></i></div></div></div>';
-  try{const[r]=await Promise.all([t.run(files,o),new Promise(z=>setTimeout(z,800))]);
+  out.innerHTML='<div class="proc"><div class="kiln" aria-hidden="true"><i class="kp fin"></i><i class="kp fout"></i><div class="kb"><div class="km"><div class="kd"></div></div></div></div><div><b>Firing your file</b><small>Into the kiln, out comes the result.</small></div></div>';
+  try{const t0=performance.now(),r=await t.run(files,o),e=performance.now()-t0;await new Promise(z=>setTimeout(z,RM?0:Math.max(1,Math.ceil(e/2400))*2400-e));  // let the kiln finish its cycle so the file slides out as the result lands
+  
    const kb=n=>n>1048576?(n/1048576).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB',a=files.reduce((m,f)=>m+f.size,0),b=r.reduce((m,x)=>m+x.blob.size,0);
-   out.innerHTML=`<div class="done"><svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><div><b>${r.length>1?'Your files are ready':'Your file is ready'}</b><span>${kb(a)} to ${kb(b)}</span></div></div>`+(t.id.startsWith('compress')?`<div class="meter"><i style="--w:${Math.min(100,b/a*100)}%"></i></div><p class="msg">${Math.max(0,Math.round((1-b/a)*100))}% smaller</p>`:'')+r.map(x=>{const u=URL.createObjectURL(x.blob);urls.push(u);return`<a class="btn alt" style="display:block;margin-top:8px" download="${esc(x.name)}" href="${u}">Download ${esc(x.name)}</a>`}).join('');chain(t,r,out)}
+   out.innerHTML=`<div class="done"><svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><div><b>${r.length>1?'Your files are ready':'Your file is ready'}</b><span>${kb(a)} to ${kb(b)}</span></div></div>`+(t.id.startsWith('compress')?`<div class="meter"><i style="--w:${Math.min(100,b/a*100)}%"></i></div><p class="msg">${Math.max(0,Math.round((1-b/a)*100))}% smaller</p>`:'')+r.map(x=>{const u=URL.createObjectURL(x.blob);urls.push(u);return`<a class="btn alt" style="display:block;margin-top:8px" download="${esc(x.name)}" href="${u}">Download ${esc(x.name)}</a>`}).join('');chain(t,r,out);if(t.id.startsWith('compress')){const c=document.createElement('div');c.className='cmp';out.append(c);compare(files[0],r[0].blob,c,kb(a)+' \u2192 '+kb(b))}}
   catch(e){out.innerHTML=`<p class="msg err">${esc(e.message||'Could not process that file. Check that it is a valid PDF without a password.')}</p>`}
   go.disabled=false};
  d.showModal()}
@@ -164,3 +165,15 @@ function chain(t,r,out){
   v.ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${end}px at ${x}px ${y}px)`]},{duration:1100,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'}));
   v.finished.finally(()=>root.classList.remove('wipe'))};
  paint()}
+
+/* ---- before / after slider for Compress: page 1 of each, a range input is the handle (keyboard works for free) ---- */
+async function compare(orig,blob,box,cap){
+ try{
+  const [pa,pb]=await Promise.all([openPdf(orig),openPdf(blob)]);
+  const draw=async p=>{const pg=await p.getPage(1),v=pg.getViewport({scale:fit(pg,1.5)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c};
+  const [a,b]=await Promise.all([draw(pa),draw(pb)]);
+  box.innerHTML='<div class="sl"><div class="cv"></div><input type="range" min="0" max="100" value="50" aria-label="Drag to compare the original and compressed page"><span class="kn"><i class="ph ph-caret-left-right"></i></span><em>Before</em><em>After</em></div><p class="msg"></p>';
+  box.querySelector('.cv').append(b,a);a.className='top';
+  box.lastChild.textContent=cap;
+  const set=v=>box.style.setProperty('--x',v+'%');box.querySelector('input').oninput=e=>set(e.target.value);set(50);
+ }catch{box.remove()}}  // shortcut: page 1 only, upgrade to a page picker if people ask
