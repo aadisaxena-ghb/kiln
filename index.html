@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kiln: every file, any format</title>
 <meta name="description" content="Merge, split, convert and edit PDFs and images. Runs in your browser, files never leave your device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net 'sha256-NQMAizEjUYG0TB5oMhjy/dNBbLqqZkgpxH/Z5+gdp04='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com https://unpkg.com; img-src 'self' data: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -44,10 +45,10 @@
   <div id="banner"></div>
   <div id="catalog"></div>
 </main>
-<footer>Kiln B &middot; built with HTML, CSS, JavaScript and Python</footer>
+<footer>Kiln B &middot; built with HTML, CSS, JavaScript and Python &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
 <dialog id="dlg"></dialog>
 <dialog id="side" aria-label="Menu">
-  <div class="sh"><b>Menu</b><button class="x" aria-label="Close menu" onclick="document.getElementById('side').close()"><i class="ph ph-x"></i></button></div>
+  <div class="sh"><b>Menu</b><button class="x" id="side-close" aria-label="Close menu"><i class="ph ph-x"></i></button></div>
   <div class="sb">
     <div id="menu-main" class="sb-pane">
       <button class="sbtn" id="pet-menu-btn"><span class="chipc" style="--c:var(--peach)"><i class="ph ph-paw-print"></i></span>Pet settings<small id="pet-badge">3D Origami Fox &bull; On</small></button>

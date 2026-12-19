@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy | Kiln</title><meta name="robots" content="index,follow"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#FBF8F3;--ink:#17151F;--mute:#4E4B5C;--line:#17151F}
+@media(prefers-color-scheme:dark){:root{--bg:#0E0A09;--ink:#F6E9DA;--mute:#BBA898;--line:#F6E9DA}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:2.2rem;line-height:1.1;margin:.2em 0}h2{font-size:1.2rem;margin:2em 0 .3em}
+p,li{color:var(--ink)}.m{color:var(--mute)}a{color:inherit;text-underline-offset:3px}
+</style></head><body><main>
+<p><a href="./">&larr; Back to Kiln</a></p>
+<h1>Privacy</h1>
+<p class="m">Short version: your files are not kept, not read, not shared, and not used for anything except the conversion you asked for.</p>
+
+<h2>Tools that run in your browser</h2>
+<p>Merge, Split, Remove pages, Organize, Rotate, Crop, Image to PDF, PDF to JPG, Watermark, Page numbers, Sign, Add text and the quick Compress run entirely on your device. Your file is <b>never uploaded</b>, and these tools keep working offline once the page has loaded.</p>
+
+<h2>Tools that use our server</h2>
+<p>Word, PowerPoint, Excel and HTML to PDF, PDF to Word, Excel, PowerPoint and PDF/A, Compress PDF, Protect, Unlock, Redact, Repair, OCR, Compare, Summarizer and Translate send your file to the Kiln engine. There:</p>
+<ul>
+<li>the file is processed in a private temporary folder by automated software only; nobody opens or reads it;</li>
+<li>the file and the result are <b>deleted as soon as your download has been sent</b>, or immediately if the conversion fails;</li>
+<li>files are never used to train AI, never sold and never shared, except as described below;</li>
+<li>passwords you type for Protect and Unlock are used for that one operation and are not stored or logged;</li>
+<li>while the engine is busy your upload waits in memory (up to about a minute) and is then processed or dropped;</li>
+<li><b>URL to PDF:</b> the server fetches the public web address you enter, and refuses private or internal addresses;</li>
+<li><b>Translate:</b> the text of your PDF is sent to the translation service this site is configured to use, only if that tool is switched on.</li>
+</ul>
+
+<h2>What we record</h2>
+<p>The engine logs only the tool used, the result code and how long it took. It does not log file names, file contents, or passwords. For protection against abuse, your IP address is held in the server's memory for about one minute to count requests and is never written down by Kiln. The hosting provider may keep ordinary access logs (including IP addresses) under its own policy.</p>
+
+<h2>Accounts, cookies and tracking</h2>
+<p>There are no accounts, no advertising, no analytics trackers and no cookies. Your browser stores a few local settings (theme, mascot) and a cache of the site files so it works offline. You can clear these in your browser at any time.</p>
+
+<h2>Third-party services</h2>
+<p>To load, the page fetches code libraries and fonts from public CDNs (jsDelivr, unpkg, Google Fonts). Those providers can see your IP address and browser type, as with any website that uses them. They never receive your files.</p>
+
+<h2>Your choices</h2>
+<p>Use the browser-only tools if you do not want a file to leave your device. For anything else, ask using the contact address below.</p>
+
+<h2>Contact</h2>
+<p>Questions, takedown or deletion requests: <span id="c">the site owner (no contact address has been set yet)</span>.</p>
+<p class="m">Last updated: 19 December 2026</p>
+</main>
+<script src="config.js"></script>
+<script>if(window.KILN_CONTACT){var a=document.createElement("a");a.href="mailto:"+KILN_CONTACT;a.textContent=KILN_CONTACT;document.getElementById("c").replaceChildren(a)}</script>
+</body></html>
